@@ -1,4 +1,4 @@
-# ⚡ Load Forecasting Service
+# Load Forecasting Service
 
 Forecasts tomorrow's hourly electricity demand for the PJM East grid zone and serves it through a FastAPI service with Prometheus metrics and drift monitoring.
 
