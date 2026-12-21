@@ -1,18 +1,11 @@
-"""Loading and cleaning PJM East hourly system load.
+"""Load + clean PJM East hourly load (MW, ~2002-2018).
 
-The data is real: hourly metered load for the PJM East zone, roughly 2002 to
-2018, in megawatts. Two things in it need handling before anything else, and
-both come from the timestamps being naive *local* time across daylight-saving
-transitions:
+Timestamps are naive local time, so DST causes:
+- spring forward: missing 02:00 hour (gaps)
+- fall back: 02:00 twice (duplicates)
 
-* **Spring forward.** The 02:00 hour does not exist, so the series has gaps.
-* **Fall back.** The 02:00 hour happens twice, so some timestamps are
-  duplicated.
-
-Ignoring either one quietly corrupts every lag feature downstream: a lag of
-"24 hours" computed by row offset stops being 24 hours the moment a row is
-missing or doubled. So the series is reindexed onto a complete hourly grid and
-lags are taken by *timestamp*, never by row position.
+Both break row-offset lags, so the series is reindexed to a full hourly grid
+and lags are taken by timestamp.
 """
 
 from __future__ import annotations
@@ -166,7 +159,7 @@ def peak_hours(series: pd.Series) -> pd.Series:
 def seasonal_strength(series: pd.Series, period: int) -> float:
     """Fraction of variance explained by the mean profile at a given period.
 
-    A crude but honest measure of how much of the signal a purely seasonal
+    A rough measure of how much of the signal a purely seasonal
     model could capture, which is why the seasonal-naive baseline is hard to
     beat.
     """

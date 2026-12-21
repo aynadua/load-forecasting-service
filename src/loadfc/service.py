@@ -1,21 +1,13 @@
 """FastAPI inference service.
 
-Endpoints:
+POST /forecast   recent load in, next hours out
+GET  /health     liveness + loaded model
+GET  /drift      PSI of recent requests vs training data
+GET  /metrics    Prometheus
 
-* ``POST /forecast`` -- hand it recent observed load, get the next hours back.
-* ``GET  /health``   -- liveness plus what model is loaded.
-* ``GET  /drift``    -- PSI of the most recent requests against training data.
-* ``GET  /metrics``  -- Prometheus exposition format.
-
-Two decisions worth stating. First, the service never silently extrapolates:
-a request whose history is too short, has gaps, or asks for more hours than
-the model's horizon is rejected with a 422 explaining which rule it broke.
-A forecasting service that guesses when it is under-informed is worse than one
-that refuses, because nobody downstream can tell the difference.
-
-Second, every served request is pushed into a ring buffer that the drift
-endpoint scores against the training distribution. Monitoring that needs a
-separate batch job tends not to get run.
+Bad input (too short, gaps, too many steps) gets a 422 saying which rule it
+broke instead of a guessed forecast. Every request also goes into a ring
+buffer for /drift, so monitoring doesn't depend on a separate batch job.
 """
 
 from __future__ import annotations

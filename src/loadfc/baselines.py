@@ -1,20 +1,12 @@
-"""Baselines the model has to beat.
+"""Seasonal naive baselines.
 
-Electricity load is overwhelmingly periodic, so these are not weak. Seasonal
-naive at a one-week lag reuses the load from the same hour of the same weekday
-and is, for many hours of the year, difficult to improve on. Any claim that a
-learned model is useful has to be made against this, not against a mean.
+Load is very periodic, so these are strong: "same hour last week" is hard to
+beat on a lot of hours.
 
-**The history a baseline is allowed to see.** A seasonal naive forecast for
-tomorrow at 18:00 reads the load recorded last Tuesday at 18:00. In operation
-that value is known -- it is a week old. So the baseline is entitled to the
-actual series up to ``horizon`` hours before each target, exactly like the
-model's ``lag_168h`` feature, and restricting it to the training split instead
-would be a rigged comparison rather than a conservative one.
-
-The guard that keeps this honest is :meth:`SeasonalNaive.validate_for_horizon`:
-a baseline whose period is shorter than the forecast horizon would be reading
-the future, and refuses to run.
+The baseline gets to see the real series up to `horizon` hours before each
+target, same as the model's lag_168h feature (that value really is known a week
+later). SeasonalNaive.validate_for_horizon() refuses a period shorter than the
+horizon, since that would be reading the future.
 """
 
 from __future__ import annotations

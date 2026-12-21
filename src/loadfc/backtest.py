@@ -1,16 +1,9 @@
-"""Rolling-origin backtesting.
+"""Rolling-origin backtest (expanding window).
 
-A single train/test split of a time series gives one number that depends
-entirely on which year happened to land in the test set. Load changes: demand
-grew, then flattened as efficiency and rooftop solar spread. A model evaluated
-only on 2016 tells you about 2016.
-
-So evaluation is rolling-origin with an expanding window: train on everything
-before a cut-off, test on the window after it, advance, repeat. Every fold
-trains a fresh model, nothing from a fold's test window reaches its training
-set, and the spread across folds is reported alongside the mean -- because
-that spread is the honest measure of how much the headline number can be
-trusted.
+Train on everything before a cut-off, test on the next window, move forward,
+repeat. Fresh model each fold, no test data leaks into training, and we report
+the spread across folds as well as the mean (one split = one year = one
+number that depends on which year you picked).
 """
 
 from __future__ import annotations

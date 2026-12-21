@@ -1,11 +1,8 @@
-"""Forecast error metrics.
+"""Error metrics.
 
-MAPE is reported because the electricity industry reports it, but it is not
-the metric to judge on: it is asymmetric and it inflates when load is low.
-MASE is the honest one. It divides error by the error of a seasonal naive
-forecast on the *training* data, so a MASE below 1 means the model genuinely
-beats "same hour last week" and a MASE above 1 means it does not, whatever the
-MAPE says.
+MAPE is included because the industry uses it, but it's asymmetric and blows
+up at low load. MASE is the main one: error / seasonal-naive error on the
+training data, so < 1 means we beat "same hour last week".
 """
 
 from __future__ import annotations

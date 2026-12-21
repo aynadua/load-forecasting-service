@@ -1,10 +1,7 @@
-"""The forecasting model: gradient boosting on lag and calendar features.
+"""Gradient boosting on lag + calendar features.
 
-Gradient boosting rather than a neural network, for reasons that hold at this
-data size: 145k hourly rows with 27 tabular features is squarely where boosted
-trees win, they train in seconds on a CPU, and the learned structure can be
-inspected with permutation importance when someone asks why the forecast
-moved.
+145k rows x 27 tabular features is tree territory: trains in seconds on a CPU,
+and permutation importance shows why a forecast moved.
 """
 
 from __future__ import annotations

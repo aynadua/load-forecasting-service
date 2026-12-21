@@ -1,22 +1,11 @@
-"""Input and prediction drift monitoring.
+"""Drift monitoring for the serving path.
 
-A forecasting service does not fail loudly. It keeps returning plausible
-numbers while the world moves underneath it -- a new large customer connects,
-a mild winter arrives, a meter changes calibration -- and nobody notices until
-someone reconciles against actuals weeks later. Drift detection is the cheap
-smoke alarm: it cannot tell you the model is wrong, only that the data no
-longer resembles what the model was fitted on, which is a reason to look.
+A forecaster won't crash when things change (new big customer, mild winter,
+meter recalibrated), it just keeps returning plausible numbers. Drift checks
+can't say the model is wrong, only that inputs look different from training.
 
-Two complementary tests:
-
-* **Population Stability Index**, the standard in industry monitoring. The
-  reference distribution is cut into quantile bins and the live distribution
-  is compared bin by bin. The conventional reading is < 0.10 stable,
-  0.10-0.25 moderate, > 0.25 significant.
-* **Two-sample Kolmogorov-Smirnov**, which is more sensitive to a change in
-  shape that leaves the bin proportions roughly intact.
-
-Both are reported, because they disagree in informative ways.
+- PSI on quantile bins: < 0.10 stable, 0.10-0.25 moderate, > 0.25 significant
+- two-sample KS: catches shape changes PSI can miss
 """
 
 from __future__ import annotations

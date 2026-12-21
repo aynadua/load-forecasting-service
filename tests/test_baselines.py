@@ -1,4 +1,4 @@
-"""Seasonal naive baselines and the horizon guard that keeps them honest."""
+"""Seasonal naive baselines and the horizon guard (no peeking ahead)."""
 
 import numpy as np
 import pandas as pd

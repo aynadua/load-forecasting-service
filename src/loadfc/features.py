@@ -1,19 +1,10 @@
-"""Feature construction, built around one rule: nothing from the future.
+"""Features, with one rule: no future data.
 
-A day-ahead forecast is issued before the day starts. At the moment of issue
-the most recent *observed* load is at least ``horizon`` hours old. So every
-feature derived from the target series must be lagged by at least that much.
+Day-ahead forecast is issued before the day starts, so any lag of the target
+must be >= horizon hours. build_features() raises LeakageError otherwise
+(lag_1 for a 24 h forecast gives an amazing MAPE you can't deploy).
 
-This is the single most common defect in published load-forecasting code. A
-model given ``lag_1`` to predict 24 hours ahead reports a spectacular MAPE and
-cannot be deployed, because at run time that value does not exist yet. Here
-:func:`build_features` refuses to construct such a feature at all --
-:class:`LeakageError` is raised rather than a warning logged, because a silent
-version of this mistake is worth more in benchmark scores than any amount of
-modelling.
-
-Calendar features are exempt and correctly so: the hour of day and the date of
-a public holiday are known years in advance.
+Calendar features are fine, holidays are known in advance.
 """
 
 from __future__ import annotations
